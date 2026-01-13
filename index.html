@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTS AI | Next Gen AI Platform</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981', // Emerald
+                            600: '#059669',
+                            900: '#064e3b',
+                        },
+                        accent: {
+                            400: '#facc15', // Yellow
+                            500: '#eab308',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Glassmorphism */
+        body {
+            font-family: 'Outfit', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Typing Indicator */
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .message-appear {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        /* Hide password toggle default IE */
+        input::-ms-reveal,
+        input::-ms-clear {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-dark-950 dark:text-gray-100 overflow-hidden h-screen w-screen selection:bg-brand-500 selection:text-white">
+
+    <!-- Notifications / Toast -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ======================= LOGIN VIEW ======================= -->
+    <div id="login-view" class="h-full w-full flex items-center justify-center relative hidden">
+        <!-- Abstract Background Shapes -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse-slow" style="animation-delay: 1s;"></div>
+        </div>
+
+        <div class="glass-card p-8 rounded-2xl w-full max-w-md mx-4 animate-slide-up transform transition-all duration-300">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white mb-4 shadow-lg shadow-brand-500/30">
+                    <i class="fa-solid fa-brain text-xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight mb-2">Welcome to <span class="text-brand-500">GTS AI</span></h1>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Enter your credentials to access the workspace</p>
+            </div>
+
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3.5 text-gray-400"><i class="fa-regular fa-envelope"></i></span>
+                        <input type="email" id="email" class="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-gray-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition-all" placeholder="admin@gtsai.com" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Password</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3.5 text-gray-400"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="password" class="w-full pl-11 pr-12 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-gray-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition-all" placeholder="••••••••" required>
+                        <button type="button" id="toggle-password" class="absolute right-4 top-3.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden p-3 rounded-lg bg-red-50 text-red-600 text-sm flex items-center gap-2 dark:bg-red-900/20 dark:text-red-400">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Invalid email or password.</span>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-brand-500/30 transform hover:-translate-y-0.5 transition-all duration-200">
+                    Sign In
+                </button>
+
+                <div class="text-center">
+                     <p class="text-xs text-gray-400 mt-4">Protected by GTS Enterprise Security</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================= APP VIEW ======================= -->
+    <div id="app-view" class="h-full w-full flex overflow-hidden hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-72 glass flex-shrink-0 flex flex-col border-r border-gray-200 dark:border-gray-800 transition-all duration-300 z-20 absolute md:relative h-full -translate-x-full md:translate-x-0">
+            <!-- Brand -->
+            <div class="h-20 flex items-center px-6 border-b border-gray-100 dark:border-gray-800/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/20">
+                        <i class="fa-solid fa-brain text-sm"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">GTS <span class="text-brand-500">AI</span></span>
+                </div>
+                <button id="close-sidebar" class="md:hidden ml-auto text-gray-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Nav Links -->
+            <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-2">Generative Tools</div>
+                
+                <button onclick="switchTab('chat')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all group active-nav" data-tab="chat">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors dark:bg-blue-900/30 dark:text-blue-400">
+                        <i class="fa-regular fa-message"></i>
+                    </div>
+                    <span>AI Chat</span>
+                </button>
+
+                <button onclick="switchTab('image')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 transition-all group" data-tab="image">
+                    <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors dark:bg-purple-900/30 dark:text-purple-400">
+                        <i class="fa-regular fa-image"></i>
+                    </div>
+                    <span>Image Gen</span>
+                </button>
+
+                <button onclick="switchTab('video')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 transition-all group" data-tab="video">
+                    <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center group-hover:bg-pink-600 group-hover:text-white transition-colors dark:bg-pink-900/30 dark:text-pink-400">
+                        <i class="fa-solid fa-video"></i>
+                    </div>
+                    <span>Video Gen</span>
+                </button>
+
+                <button onclick="switchTab('voice')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 transition-all group" data-tab="voice">
+                    <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors dark:bg-orange-900/30 dark:text-orange-400">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </div>
+                    <span>Voice Gen</span>
+                </button>
+
+                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-8 mb-4 px-2">Library</div>
+
+                <button onclick="switchTab('history')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-white/5 transition-all group" data-tab="history">
+                    <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center group-hover:bg-gray-600 group-hover:text-white transition-colors dark:bg-gray-800 dark:text-gray-400">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <span>History</span>
+                </button>
+            </div>
+
+            <!-- User Profile / Bottom -->
+            <div class="p-4 border-t border-gray-100 dark:border-gray-800/50">
+                <div class="glass-card p-3 rounded-xl flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-400 to-accent-400 flex items-center justify-center text-white font-bold text-sm">
+                        AD
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <p class="text-sm font-bold truncate">Admin User</p>
+                        <p class="text-xs text-gray-500 truncate">Pro Plan</p>
+                    </div>
+                    <button id="logout-btn" class="text-gray-400 hover:text-red-500 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-full relative z-10">
+            <!-- Top Navbar -->
+            <header class="h-20 glass flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-800 z-20">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="md:hidden text-gray-500 hover:text-brand-500 transition-colors">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <i class="fa-solid fa-bolt text-accent-500 text-xs"></i>
+                        <select id="model-selector" class="bg-transparent text-sm font-medium outline-none text-gray-700 dark:text-gray-200 cursor-pointer">
+                            <option value="openai/gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                            <option value="google/palm-2-chat-bison">PaLM 2 Bison</option>
+                            <option value="meta-llama/llama-2-70b-chat">Llama 2 70B</option>
+                            <option value="anthropic/claude-2">Claude 2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Cost Badge -->
+                    <div class="hidden sm:flex flex-col items-end mr-2">
+                        <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Session Cost</span>
+                        <span class="text-sm font-mono font-bold text-brand-600 dark:text-brand-400" id="total-cost-display">$0.0000</span>
+                    </div>
+
+                    <!-- Settings (API Key) -->
+                    <button onclick="toggleSettings()" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/5 transition-colors text-gray-500">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-yellow-400 hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-sun dark:hidden"></i>
+                        <i class="fa-solid fa-moon hidden dark:block"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="flex-1 overflow-hidden relative bg-white/50 dark:bg-dark-900/50">
+                
+                <!-- CHAT TAB -->
+                <div id="tab-chat" class="tab-content h-full flex flex-col">
+                    <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
+                        <!-- Welcome Message -->
+                        <div class="flex gap-4 max-w-3xl mx-auto message-appear">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500 flex-shrink-0 flex items-center justify-center text-white text-xs">AI</div>
+                            <div class="glass-card px-5 py-4 rounded-2xl rounded-tl-none text-sm leading-relaxed max-w-[85%]">
+                                <p>Hello! I'm GTS AI. How can I assist you today?</p>
+                                <div class="mt-2 flex gap-2">
+                                    <button onclick="setInput('Write a blog post about AI security')" class="text-xs bg-gray-100 dark:bg-white/5 hover:bg-brand-50 dark:hover:bg-brand-900/20 px-3 py-1.5 rounded-full transition-colors">📝 Write a blog</button>
+                                    <button onclick="setInput('Explain quantum computing simply')" class="text-xs bg-gray-100 dark:bg-white/5 hover:bg-brand-50 dark:hover:bg-brand-900/20 px-3 py-1.5 rounded-full transition-colors">⚛️ Explain Quantum</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="p-6 pt-2">
+                        <div class="max-w-3xl mx-auto relative glass-card rounded-2xl p-1.5 flex items-end gap-2 shadow-xl">
+                            <button class="p-3 text-gray-400 hover:text-brand-500 transition-colors rounded-xl hover:bg-gray-100 dark:hover:bg-white/5">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </button>
+                            <textarea id="chat-input" rows="1" class="flex-1 bg-transparent border-0 outline-none text-sm py-3 px-2 max-h-32 resize-none" placeholder="Type a message..."></textarea>
+                            <button id="send-btn" class="p-3 bg-brand-500 hover:bg-brand-600 text-white rounded-xl shadow-lg shadow-brand-500/20 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i class="fa-regular fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="text-center mt-2">
+                            <p class="text-[10px] text-gray-400">AI can make mistakes. Verify important information.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMAGE TAB -->
+                <div id="tab-image" class="tab-content h-full hidden overflow-y-auto p-6">
+                    <div class="max-w-5xl mx-auto">
+                        <div class="glass-card p-6 rounded-2xl mb-8">
+                            <h2 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fa-regular fa-image text-purple-500"></i> AI Image Generator</h2>
+                            <div class="flex gap-4">
+                                <input type="text" id="image-prompt" class="flex-1 bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-purple-500 transition-colors" placeholder="A futuristic city with flying cars, cyberpunk style...">
+                                <button onclick="generateImage()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-medium transition-colors shadow-lg shadow-purple-500/20">
+                                    Generate
+                                </button>
+                            </div>
+                        </div>
+                        <div id="image-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Images will appear here -->
+                            <div class="aspect-square rounded-2xl bg-gray-100 dark:bg-white/5 border-2 border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center text-gray-400">
+                                <i class="fa-regular fa-images text-2xl mb-2"></i>
+                                <span class="text-sm">Generated images appear here</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIDEO TAB -->
+                <div id="tab-video" class="tab-content h-full hidden overflow-y-auto p-6">
+                    <div class="max-w-5xl mx-auto">
+                         <div class="glass-card p-6 rounded-2xl mb-8">
+                            <h2 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-video text-pink-500"></i> AI Video Creator</h2>
+                            <div class="flex gap-4">
+                                <input type="text" id="video-prompt" class="flex-1 bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-pink-500 transition-colors" placeholder="A drone shot of a mountain range at sunset...">
+                                <button onclick="generateVideo()" class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-3 rounded-xl font-medium transition-colors shadow-lg shadow-pink-500/20">
+                                    Create Video
+                                </button>
+                            </div>
+                        </div>
+                        <div id="video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                             <div class="aspect-video rounded-2xl bg-gray-100 dark:bg-white/5 border-2 border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center text-gray-400">
+                                <i class="fa-solid fa-film text-2xl mb-2"></i>
+                                <span class="text-sm">Generated videos appear here</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOICE TAB -->
+                <div id="tab-voice" class="tab-content h-full hidden overflow-y-auto p-6">
+                    <div class="max-w-3xl mx-auto glass-card p-8 rounded-3xl">
+                        <h2 class="text-xl font-bold mb-6 flex items-center gap-3"><i class="fa-solid fa-microphone-lines text-orange-500"></i> Text to Speech</h2>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-500 mb-2">Select Voice</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <button class="p-3 rounded-xl border border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-sm font-medium">Adam (US)</button>
+                                <button class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 text-gray-600 dark:text-gray-400 text-sm font-medium transition-colors">Bella (UK)</button>
+                                <button class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 text-gray-600 dark:text-gray-400 text-sm font-medium transition-colors">Charlie (AU)</button>
+                                <button class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 text-gray-600 dark:text-gray-400 text-sm font-medium transition-colors">Dory (IN)</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-500 mb-2">Script</label>
+                            <textarea id="voice-text" class="w-full bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-gray-700 rounded-xl p-4 h-32 outline-none focus:border-orange-500 transition-colors" placeholder="Enter text to synthesize..."></textarea>
+                        </div>
+
+                        <button onclick="generateVoice()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl font-medium shadow-lg shadow-orange-500/20 transition-all">
+                            Synthesize Audio
+                        </button>
+
+                        <div id="audio-result" class="mt-8 hidden animate-fade-in">
+                            <div class="bg-gray-100 dark:bg-dark-800 p-4 rounded-xl flex items-center gap-4">
+                                <button class="w-10 h-10 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-orange-500 shadow-sm hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <div class="flex-1 h-1 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-orange-500 w-1/3"></div>
+                                </div>
+                                <span class="text-xs font-mono text-gray-500">00:12</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY TAB -->
+                <div id="tab-history" class="tab-content h-full hidden overflow-y-auto p-6">
+                    <div class="max-w-4xl mx-auto">
+                        <h2 class="text-2xl font-bold mb-6">Activity History</h2>
+                        <div class="bg-white/50 dark:bg-dark-900/50 backdrop-blur rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+                            <div id="history-list" class="divide-y divide-gray-100 dark:divide-gray-800">
+                                <!-- Dynamic History Items -->
+                                <div class="p-8 text-center text-gray-400">
+                                    <i class="fa-regular fa-folder-open text-3xl mb-3 block"></i>
+                                    No history yet. Start creating!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white dark:bg-dark-900 w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 m-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold">Settings</h3>
+                <button onclick="toggleSettings()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-2">OpenRouter API Key</label>
+                <input type="password" id="api-key-input" class="w-full bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm outline-none focus:border-brand-500" placeholder="sk-or-...">
+                <p class="text-[10px] text-gray-400 mt-2">Key is stored locally in your browser. Leave empty to use Simulation Mode.</p>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="toggleSettings()" class="px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg">Cancel</button>
+                <button onclick="saveSettings()" class="px-4 py-2 text-sm bg-brand-500 text-white rounded-lg hover:bg-brand-600">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ================= STATE MANAGEMENT =================
+        const state = {
+            currentUser: null,
+            theme: localStorage.getItem('gts_theme') || 'light',
+            history: JSON.parse(localStorage.getItem('gts_history')) || [],
+            usage: parseFloat(localStorage.getItem('gts_usage')) || 0,
+            apiKey: localStorage.getItem('gts_api_key') || '',
+            activeTab: 'chat',
+            isTyping: false
+        };
+
+        const ADMIN_CREDS = {
+            email: 'admin@gtsai.com',
+            pass: '1@2@3@'
+        };
+
+        // DOM Elements
+        const els = {
+            loginView: document.getElementById('login-view'),
+            appView: document.getElementById('app-view'),
+            loginForm: document.getElementById('login-form'),
+            emailInput: document.getElementById('email'),
+            passInput: document.getElementById('password'),
+            loginError: document.getElementById('login-error'),
+            themeToggle: document.getElementById('theme-toggle'),
+            passToggle: document.getElementById('toggle-password'),
+            chatInput: document.getElementById('chat-input'),
+            sendBtn: document.getElementById('send-btn'),
+            chatMessages: document.getElementById('chat-messages'),
+            totalCost: document.getElementById('total-cost-display'),
+            historyList: document.getElementById('history-list'),
+            modelSelector: document.getElementById('model-selector')
+        };
+
+        // ================= INITIALIZATION =================
+        function init() {
+            // Check Auth
+            const savedUser = localStorage.getItem('gts_auth');
+            if (savedUser) {
+                state.currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+
+            // Set Theme
+            applyTheme();
+
+            // Render History
+            renderHistory();
+            updateCostDisplay();
+
+            // Event Listeners
+            els.themeToggle.addEventListener('click', toggleTheme);
+            els.loginForm.addEventListener('submit', handleLogin);
+            els.passToggle.addEventListener('click', togglePasswordVisibility);
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            });
+            document.getElementById('close-sidebar').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            });
+
+            // Chat Listeners
+            els.sendBtn.addEventListener('click', sendMessage);
+            els.chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            // Auto resize textarea
+            els.chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+                if(this.value === '') this.style.height = 'auto';
+            });
+        }
+
+        // ================= AUTHENTICATION =================
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = els.emailInput.value;
+            const pass = els.passInput.value;
+
+            if (email === ADMIN_CREDS.email && pass === ADMIN_CREDS.pass) {
+                state.currentUser = { email, name: 'Admin User', role: 'admin' };
+                localStorage.setItem('gts_auth', JSON.stringify(state.currentUser));
+                showToast('Login Successful', 'success');
+                showApp();
+            } else {
+                els.loginError.classList.remove('hidden');
+                els.passInput.value = '';
+                setTimeout(() => els.loginError.classList.add('hidden'), 3000);
+            }
+        }
+
+        function logout() {
+            state.currentUser = null;
+            localStorage.removeItem('gts_auth');
+            location.reload();
+        }
+
+        function showLogin() {
+            els.loginView.classList.remove('hidden');
+            els.appView.classList.add('hidden');
+        }
+
+        function showApp() {
+            els.loginView.classList.add('hidden');
+            els.appView.classList.remove('hidden');
+            els.appView.classList.add('animate-fade-in');
+        }
+
+        function togglePasswordVisibility() {
+            const type = els.passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            els.passInput.setAttribute('type', type);
+            els.passToggle.innerHTML = type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+        }
+
+        // ================= THEME SYSTEM =================
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('gts_theme', state.theme);
+            applyTheme();
+        }
+
+        function applyTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        // ================= ROUTING / TABS =================
+        window.switchTab = function(tabId) {
+            // Update UI state
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            // Update Sidebar Active State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if (el.dataset.tab === tabId) {
+                    el.classList.add('bg-white', 'shadow-sm', 'text-brand-600');
+                    el.classList.remove('text-gray-600');
+                    if(state.theme === 'dark') {
+                        el.classList.add('bg-white/10', 'text-brand-400');
+                        el.classList.remove('bg-white', 'text-brand-600');
+                    }
+                } else {
+                    el.classList.remove('bg-white', 'shadow-sm', 'text-brand-600', 'bg-white/10', 'text-brand-400');
+                    el.classList.add('text-gray-600');
+                    if(state.theme === 'dark') el.classList.add('text-gray-400');
+                }
+            });
+
+            state.activeTab = tabId;
+
+            // Mobile: Close sidebar after selection
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+
+            if (tabId === 'history') renderHistory();
+        };
+        
+        // Initialize default tab styling
+        switchTab('chat');
+
+        // ================= CHAT SYSTEM =================
+        window.setInput = function(text) {
+            els.chatInput.value = text;
+            els.chatInput.focus();
+        };
+
+        async function sendMessage() {
+            const text = els.chatInput.value.trim();
+            if (!text || state.isTyping) return;
+
+            // 1. Add User Message
+            addMessageToUI('user', text);
+            els.chatInput.value = '';
+            els.chatInput.style.height = 'auto';
+            state.isTyping = true;
+            els.sendBtn.disabled = true;
+
+            // 2. Add Loading Indicator
+            const loadingId = addLoadingIndicator();
+
+            // 3. Logic: Real API or Mock
+            let responseText = "";
+            const startTime = Date.now();
+
+            try {
+                if (state.apiKey && state.apiKey.length > 10) {
+                    // REAL API CALL (OpenRouter)
+                    const placeholderKey = state.apiKey; // Using user provided key
+                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": `Bearer ${placeholderKey}`,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: els.modelSelector.value,
+                            messages: [
+                                { role: "system", content: "You are GTS AI, a helpful assistant." },
+                                { role: "user", content: text }
+                            ]
+                        })
+                    });
+                    
+                    if (!response.ok) throw new Error("API Error");
+                    const data = await response.json();
+                    responseText = data.choices[0].message.content;
+
+                } else {
+                    // MOCK SIMULATION (For Demo/No Key)
+                    await new Promise(r => setTimeout(r, 1500)); // Simulate network latency
+                    responseText = mockResponse(text);
+                }
+            } catch (err) {
+                responseText = "I apologize, but I encountered an error connecting to the AI service. Please check your API key in settings or try again later.";
+            }
+
+            // 4. Remove Loading & Stream Text
+            removeLoadingIndicator(loadingId);
+            await streamTextToUI(responseText);
+
+            // 5. Update Cost & History
+            const estimatedTokens = (text.length + responseText.length) / 4;
+            const cost = estimatedTokens * 0.000002; // Approx cost
+            state.usage += cost;
+            localStorage.setItem('gts_usage', state.usage);
+            updateCostDisplay();
+
+            addToHistory('Chat', text.substring(0, 30) + '...');
+            
+            state.isTyping = false;
+            els.sendBtn.disabled = false;
+        }
+
+        function addMessageToUI(role, text) {
+            const div = document.createElement('div');
+            div.className = `flex gap-4 max-w-3xl mx-auto message-appear ${role === 'user' ? 'flex-row-reverse' : ''}`;
+            
+            const avatarColor = role === 'user' ? 'bg-gradient-to-tr from-brand-400 to-accent-400' : 'bg-brand-500';
+            const initial = role === 'user' ? 'AD' : 'AI';
+            const bubbleStyle = role === 'user' 
+                ? 'bg-brand-500 text-white rounded-tr-none shadow-lg shadow-brand-500/20' 
+                : 'glass-card text-gray-700 dark:text-gray-200 rounded-tl-none';
+
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg ${avatarColor} flex-shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-md">${initial}</div>
+                <div class="${bubbleStyle} px-5 py-3 rounded-2xl text-sm leading-relaxed max-w-[85%] whitespace-pre-wrap">${escapeHtml(text)}</div>
+            `;
+            
+            els.chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addLoadingIndicator() {
+            const id = 'loading-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = `flex gap-4 max-w-3xl mx-auto message-appear`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-brand-500 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">AI</div>
+                <div class="glass-card px-5 py-4 rounded-2xl rounded-tl-none flex items-center gap-1">
+                    <div class="typing-dot bg-gray-400"></div>
+                    <div class="typing-dot bg-gray-400"></div>
+                    <div class="typing-dot bg-gray-400"></div>
+                </div>
+            `;
+            els.chatMessages.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeLoadingIndicator(id) {
+            const el = document.getElementById(id);
+            if(el) el.remove();
+        }
+
+        async function streamTextToUI(text) {
+            const div = document.createElement('div');
+            div.className = `flex gap-4 max-w-3xl mx-auto message-appear`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-lg bg-brand-500 flex-shrink-0 flex items-center justify-center text-white text-xs font-bold">AI</div>
+                <div class="glass-card px-5 py-3 rounded-2xl rounded-tl-none text-sm leading-relaxed max-w-[85%] text-gray-700 dark:text-gray-200 response-text"></div>
+            `;
+            els.chatMessages.appendChild(div);
+            
+            const textContainer = div.querySelector('.response-text');
+            const words = text.split(' ');
+            
+            for (let i = 0; i < words.length; i++) {
+                textContainer.innerHTML += words[i] + ' ';
+                scrollToBottom();
+                if(i % 3 === 0) await new Promise(r => setTimeout(r, 20)); // Typing speed
+            }
+        }
+
+        function scrollToBottom() {
+            els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+        }
+
+        // ================= MOCK RESPONSE LOGIC =================
+        function mockResponse(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('blog')) return "Here is a draft for your blog post:\n\n**The Future of AI in 2026**\n\nArtificial Intelligence has evolved from a buzzword to an integral part of our daily lives. In this post, we explore how generative models like GTS AI are reshaping industries...";
+            if (lower.includes('quantum')) return "Quantum computing uses the principles of quantum mechanics to solve problems too complex for classical computers. Unlike bits (0 or 1), quantum bits or 'qubits' can exist in multiple states simultaneously, allowing for exponential processing power.";
+            if (lower.includes('hello') || lower.includes('hi')) return "Hello there! I am GTS AI, your advanced assistant. I can help you generate text, images, videos, and voiceovers. What would you like to create today?";
+            return "That's an interesting topic! As an AI model running in simulation mode (without a live API key), I can tell you that this UI demonstrates how a production-ready SaaS application handles streaming responses, cost tracking, and glassmorphism design principles. To get real answers, please add an OpenRouter API key in settings.";
+        }
+
+        // ================= MEDIA GENERATION (MOCK) =================
+        function generateImage() {
+            const prompt = document.getElementById('image-prompt').value;
+            if(!prompt) return showToast('Please enter a prompt', 'error');
+
+            const btn = document.querySelector('#tab-image button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const grid = document.getElementById('image-grid');
+                // Mock Unsplash Image based on prompt keywords or random nature
+                const imgUrl = `https://source.unsplash.com/random/800x800/?${encodeURIComponent(prompt.split(' ')[0])},abstract`;
+                
+                const card = document.createElement('div');
+                card.className = 'group relative aspect-square rounded-2xl overflow-hidden shadow-lg animate-fade-in cursor-pointer';
+                card.innerHTML = `
+                    <img src="${imgUrl}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Generated Image" onerror="this.src='https://via.placeholder.com/800x800?text=AI+Image'">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <button class="p-2 bg-white text-black rounded-full hover:scale-110 transition-transform"><i class="fa-solid fa-download"></i></button>
+                        <button class="p-2 bg-white text-black rounded-full hover:scale-110 transition-transform"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                `;
+                
+                // Insert after the first child (placeholder)
+                if(grid.children.length === 1) grid.innerHTML = ''; // clear placeholder
+                grid.insertBefore(card, grid.firstChild);
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                addToHistory('Image', `Generated: ${prompt}`);
+                state.usage += 0.02; // Image cost
+                updateCostDisplay();
+                localStorage.setItem('gts_usage', state.usage);
+            }, 2000);
+        }
+
+        function generateVideo() {
+            const prompt = document.getElementById('video-prompt').value;
+            if(!prompt) return showToast('Please enter a prompt', 'error');
+            
+            const btn = document.querySelector('#tab-video button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const grid = document.getElementById('video-grid');
+                if(grid.children.length > 0 && grid.children[0].innerText.includes('appear here')) grid.innerHTML = '';
+
+                const card = document.createElement('div');
+                card.className = 'glass-card p-2 rounded-2xl animate-fade-in';
+                card.innerHTML = `
+                    <div class="aspect-video bg-black rounded-xl relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fa-solid fa-play-circle text-5xl text-white opacity-80 group-hover:scale-110 transition-transform cursor-pointer"></i>
+                        </div>
+                        <img src="https://source.unsplash.com/random/800x450/?${encodeURIComponent(prompt.split(' ')[0])},cinematic" class="w-full h-full object-cover opacity-60">
+                    </div>
+                    <div class="p-3">
+                        <p class="text-xs text-gray-500 font-mono truncate">${prompt}</p>
+                    </div>
+                `;
+                grid.insertBefore(card, grid.firstChild);
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                addToHistory('Video', `Created: ${prompt}`);
+                state.usage += 0.10; // Video cost
+                updateCostDisplay();
+                localStorage.setItem('gts_usage', state.usage);
+            }, 3000);
+        }
+
+        function generateVoice() {
+            const text = document.getElementById('voice-text').value;
+            if(!text) return showToast('Please enter text', 'error');
+
+            const btn = document.querySelector('#tab-voice button[onclick="generateVoice()"]');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Synthesizing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('audio-result').classList.remove('hidden');
+                btn.innerHTML = 'Synthesize Audio';
+                btn.disabled = false;
+                addToHistory('Voice', `Synthesized: ${text.substring(0, 20)}...`);
+                state.usage += 0.01;
+                updateCostDisplay();
+                localStorage.setItem('gts_usage', state.usage);
+            }, 1500);
+        }
+
+        // ================= HISTORY & UTILS =================
+        function addToHistory(type, content) {
+            const item = { type, content, date: new Date().toISOString() };
+            state.history.unshift(item);
+            if(state.history.length > 50) state.history.pop();
+            localStorage.setItem('gts_history', JSON.stringify(state.history));
+            if(state.activeTab === 'history') renderHistory();
+        }
+
+        function renderHistory() {
+            const list = els.historyList;
+            if (state.history.length === 0) return;
+
+            list.innerHTML = '';
+            state.history.forEach(item => {
+                const date = new Date(item.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const icon = item.type === 'Chat' ? 'fa-message text-blue-500' 
+                           : item.type === 'Image' ? 'fa-image text-purple-500'
+                           : item.type === 'Video' ? 'fa-video text-pink-500'
+                           : 'fa-microphone text-orange-500';
+
+                const div = document.createElement('div');
+                div.className = 'p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group cursor-pointer';
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center">
+                            <i class="fa-solid ${icon}"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">${item.type}</p>
+                            <p class="text-xs text-gray-500 truncate max-w-[200px] sm:max-w-md">${escapeHtml(item.content)}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-400 font-mono">${date}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function updateCostDisplay() {
+            els.totalCost.textContent = '$' + state.usage.toFixed(4);
+        }
+
+        // ================= SETTINGS =================
+        window.toggleSettings = function() {
+            const modal = document.getElementById('settings-modal');
+            const input = document.getElementById('api-key-input');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                input.value = state.apiKey;
+            } else {
+                modal.classList.add('hidden');
+            }
+        };
+
+        window.saveSettings = function() {
+            const key = document.getElementById('api-key-input').value.trim();
+            state.apiKey = key;
+            localStorage.setItem('gts_api_key', key);
+            toggleSettings();
+            showToast('Settings Saved', 'success');
+        };
+
+        // ================= TOASTS & HELPERS =================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const div = document.createElement('div');
+            const colors = type === 'error' ? 'bg-red-500' : type === 'success' ? 'bg-brand-500' : 'bg-gray-800';
+            
+            div.className = `${colors} text-white px-4 py-3 rounded-xl shadow-lg shadow-black/20 text-sm font-medium flex items-center gap-3 animate-slide-up min-w-[250px]`;
+            div.innerHTML = `
+                <i class="fa-solid ${type === 'error' ? 'fa-circle-xmark' : type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i>
+                ${message}
+            `;
+            
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // Start App
+        init();
+
+    </script>
+</body>
+</html>
+
